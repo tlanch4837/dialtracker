@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dial Tracker</title>
+<style>
+  :root {
+    --bg: #050608;
+    --card: #111827;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --danger: #ef4444;
+    --text-main: #f9fafb;
+    --text-sub: #9ca3af;
+    --radius-lg: 18px;
+    --radius-pill: 999px;
+    --shadow-soft: 0 22px 45px rgba(0, 0, 0, 0.7);
+  }
+  * {box-sizing:border-box;margin:0;padding:0;}
+  body {
+    background: radial-gradient(circle at top, #020617 0, #020617 40%, #000 100%);
+    color:var(--text-main);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:24px 12px 40px;
+  }
+  .app {
+    width:100%;
+    max-width:960px;
+  }
+  header {
+    text-align:center;
+    margin-bottom:18px;
+  }
+  .badge {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:4px 12px;
+    border-radius:var(--radius-pill);
+    border:1px solid rgba(148,163,184,0.3);
+    background:rgba(15,23,42,0.9);
+    color:var(--text-sub);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    margin-bottom:8px;
+  }
+  .badge-dot {
+    width:8px;
+    height:8px;
+    border-radius:999px;
+    background:var(--accent);
+    box-shadow:0 0 16px rgba(56,189,248,0.9);
+  }
+  h1 {
+    font-size: clamp(24px, 5vw, 30px);
+    letter-spacing:-0.03em;
+    margin-bottom:4px;
+  }
+  .subtitle {
+    font-size:13px;
+    color:var(--text-sub);
+  }
+
+  /* Name Gate */
+  .card {
+    background:radial-gradient(circle at top left, #1f2937 0, #020617 55%);
+    border-radius:var(--radius-lg);
+    border:1px solid rgba(31,41,55,0.9);
+    box-shadow:var(--shadow-soft);
+    padding:18px 18px 20px;
+    margin-top:20px;
+  }
+  .card-title {
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:4px;
+  }
+  .card-subtitle {
+    font-size:12px;
+    color:var(--text-sub);
+    margin-bottom:12px;
+  }
+  .name-form {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  @media (max-width:600px) {
+    .name-form {
+      grid-template-columns:1fr;
+    }
+  }
+  label {
+    font-size:11px;
+    color:var(--text-sub);
+    display:block;
+    margin-bottom:4px;
+  }
+  input[type="text"] {
+    width:100%;
+    padding:8px 10px;
+    border-radius:12px;
+    border:1px solid rgba(55,65,81,0.9);
+    background:#020617;
+    color:var(--text-main);
+    font-size:13px;
+    outline:none;
+  }
+  input[type="text"]:focus {
+    border-color:var(--accent);
+    box-shadow:0 0 0 1px rgba(56,189,248,0.4);
+  }
+  .name-actions {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:8px;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .btn-primary {
+    padding:8px 14px;
+    border-radius:var(--radius-pill);
+    border:none;
+    background:linear-gradient(135deg, #0ea5e9, #22c55e);
+    color:#0b1120;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .btn-primary:active {
+    transform:translateY(1px);
+  }
+  .btn-secondary {
+    padding:6px 10px;
+    border-radius:var(--radius-pill);
+    border:1px solid rgba(148,163,184,0.5);
+    background:transparent;
+    color:var(--text-sub);
+    font-size:11px;
+    cursor:pointer;
+  }
+  .agent-label {
+    font-size:12px;
+    color:var(--text-sub);
+  }
+  .agent-name-highlight {
+    color:var(--accent);
+    font-weight:600;
+  }
+
+  /* Dial Grid */
+  .dial-card {
+    margin-top:18px;
+  }
+  .grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+    gap:14px;
+    margin-top:16px;
+  }
+  button.dial-btn {
+    padding:22px;
+    font-size:1.4rem;
+    border:none;
+    border-radius:14px;
+    cursor:pointer;
+    color:#fff;
+    font-weight:600;
+    letter-spacing:0.02em;
+    transition:transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+    box-shadow:0 14px 30px rgba(0,0,0,0.6);
+  }
+  button.dial-btn:active {
+    transform:scale(0.96) translateY(1px);
+    box-shadow:0 8px 18px rgba(0,0,0,0.7);
+    filter:brightness(0.95);
+  }
+  .Dials {background:#2563eb;}
+  .Pickups {background:#7c3aed;}
+  .Disconnected {background:#ef4444;}
+  .Appointments {background:#0ea5e9;}
+  .Quotes {background:#14b8a6;}
+  .Apps {background:#a855f7;}
+  .Closes {background:#22c55e;}
+  .Refs {background:#eab308;color:#111827;}
+
+  #status {
+    margin-top:14px;
+    font-weight:500;
+    font-size:13px;
+    min-height:18px;
+  }
+  .status-ok {color:#4ade80;}
+  .status-error {color:var(--danger);}
+  .status-info {color:var(--text-sub);}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Team Dial Tracker
+    </div>
+    <h1>📞 Dial Tracker</h1>
+    <p class="subtitle">
+      Log dials by agent. First column in Sheets = agent’s full name, then all stats.
+    </p>
+  </header>
+
+  <!-- Name Gate Card -->
+  <section class="card" id="nameCard">
+    <div class="card-title">Step 1: Identify Yourself</div>
+    <div class="card-subtitle">Enter your first and last name. This is how your row will show up in Google Sheets.</div>
+
+    <div class="name-form">
+      <div>
+        <label for="firstName">First Name</label>
+        <input type="text" id="firstName" autocomplete="given-name" placeholder="First Name">
+      </div>
+      <div>
+        <label for="lastName">Last Name</label>
+        <input type="text" id="lastName" autocomplete="family-name" placeholder="Last Name">
+      </div>
+    </div>
+
+    <div class="name-actions">
+      <button class="btn-primary" id="lockNameBtn">
+        <span>Continue to Dial Pad</span>
+      </button>
+      <button class="btn-secondary" id="clearNameBtn" type="button">
+        Clear saved name
+      </button>
+      <span class="agent-label">
+        Current agent: <span id="currentAgentLabel" class="agent-name-highlight">Not set</span>
+      </span>
+    </div>
+  </section>
+
+  <!-- Dial Buttons Card -->
+  <section class="card dial-card" id="dialCard" style="display:none;">
+    <div class="card-title">Step 2: Log Your Activity</div>
+    <div class="card-subtitle">
+      Each click adds +1 to your row in Google Sheets. Make sure your name is correct above.
+    </div>
+
+    <div class="grid">
+      <button class="dial-btn Dials" data-action="Dials">Dials</button>
+      <button class="dial-btn Pickups" data-action="Pickups">Pickups</button>
+      <button class="dial-btn Disconnected" data-action="Disconnected">Disconnected</button>
+      <button class="dial-btn Appointments" data-action="Appointments">Appointments</button>
+      <button class="dial-btn Quotes" data-action="Quotes">Quotes</button>
+      <button class="dial-btn Apps" data-action="Apps">Apps</button>
+      <button class="dial-btn Closes" data-action="Closes">Closes</button>
+      <button class="dial-btn Refs" data-action="Refs">Refs</button>
+    </div>
+
+    <div id="status" class="status-info"></div>
+  </section>
+</div>
+
+<script>
+// 🔗 Your deployed Apps Script Web App URL:
+const scriptURL = "https://script.google.com/macros/s/AKfycbx0HaEd0rJqfRKD6HEwMxG1d-aGfFXGF_wfWH9YWt2qpz5MNjyLeyrW7YkCzzqBLJ2jrA/exec";
+
+// Store agent name here
+let currentAgentName = "";
+
+// Elements
+const firstNameInput = document.getElementById("firstName");
+const lastNameInput = document.getElementById("lastName");
+const lockNameBtn = document.getElementById("lockNameBtn");
+const clearNameBtn = document.getElementById("clearNameBtn");
+const currentAgentLabel = document.getElementById("currentAgentLabel");
+const nameCard = document.getElementById("nameCard");
+const dialCard = document.getElementById("dialCard");
+const statusEl = document.getElementById("status");
+
+// Load stored name if exists
+function loadStoredName() {
+  const stored = localStorage.getItem("dialTrackerAgentName");
+  if (stored && stored.trim() !== "") {
+    currentAgentName = stored.trim();
+    currentAgentLabel.textContent = currentAgentName;
+    // Show dial pad if we have a name
+    dialCard.style.display = "block";
+  } else {
+    dialCard.style.display = "none";
+  }
+}
+loadStoredName();
+
+// Save name and show dial card
+lockNameBtn.addEventListener("click", () => {
+  const first = (firstNameInput.value || "").trim();
+  const last = (lastNameInput.value || "").trim();
+  if (!first || !last) {
+    alert("Please enter both first and last name.");
+    return;
+  }
+  currentAgentName = `${first} ${last}`;
+  localStorage.setItem("dialTrackerAgentName", currentAgentName);
+  currentAgentLabel.textContent = currentAgentName;
+  dialCard.style.display = "block";
+});
+
+// Clear saved name
+clearNameBtn.addEventListener("click", () => {
+  localStorage.removeItem("dialTrackerAgentName");
+  currentAgentName = "";
+  currentAgentLabel.textContent = "Not set";
+  dialCard.style.display = "none";
+});
+
+// Attach click handlers to dial buttons
+document.querySelectorAll(".dial-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const action = btn.dataset.action;
+    send(action);
+  });
+});
+
+async function send(action) {
+  if (!currentAgentName) {
+    alert("Please set your first and last name before logging dials.");
+    return;
+  }
+
+  statusEl.textContent = `Logging ${action} for ${currentAgentName}...`;
+  statusEl.className = "status-info";
+
+  try {
+    await fetch(scriptURL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ action, name: currentAgentName })
+    });
+    statusEl.textContent = `✅ ${action} recorded for ${currentAgentName}`;
+    statusEl.className = "status-ok";
+  } catch (e) {
+    console.error(e);
+    statusEl.textContent = "❌ Failed. Check your internet or Apps Script URL.";
+    statusEl.className = "status-error";
+  }
+}
+</script>
+</body>
+</html>
